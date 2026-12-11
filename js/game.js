@@ -9,25 +9,31 @@ function bounceCheck(){
     if(bounce < avatar.vy){
         bounce = avatar.vy;
     }
-    if(avatar.vy > 25){
-          avatar.vy = 25;
+    if(avatar.vy > 28){
+          avatar.vy = 28;
     }
-    if(avatar.vy < 0){
-        bounce = 0
+    if(avatar.vy < -28){
+          avatar.vy = -28;
     }
-    if(bounce < 15){
-         if(avatar.vy < 15){
-             bounce = 15
-         }
+    // if(avatar.vy < 0){
+    //     bounce = 0
+    // }
+    if(bounce < 12){
+         //if(avatar.vy > 12){
+             bounce = 12
+         //}
+     }
+    if(bounce > 25){
+             bounce = 25
      }
     }
     
     function main()
     {
     ctx.clearRect(0,0,c.width,c.height); 
-    console.log("bounce:" + bounce)
-    console.log("velocity:" + avatar.vy)
-    procRotate();
+    // console.log("x" + avatar.x)
+    // console.log("y" + avatar.y)
+    procAnim();
     state()
 }
 
@@ -36,6 +42,9 @@ var state;
 var rotation = 0;
 var playerSprite = `#roll1`;
 var bounce = 0;
+var squishCooldown = 0;
+var platforms = [];
+var platAmount = 20;
 var button = new GameObject();
 var avatar = new GameObject(`#roll1`);
 var ground = new GameObject();
@@ -50,6 +59,7 @@ function init()
 
     avatar.w = 48;
     avatar.h = 48;
+    avatar.canJump = true;
 
     level.x = 0; 
     level.y = 0;
@@ -71,11 +81,26 @@ function init()
     wall.x = 600;
     wall.world = level
 
+    for(var i=0; i<platAmount; i++)
+    {
+        platforms[i] = new GameObject();
+        platforms[i].w = 200;
+        platforms[i].h = 34;
+        platforms[i].color = (`green`)
+        if(i=-1){
+            platforms[i].x = 800
+        }else{
+            platforms[i].x = platforms[i+1].x - 100
+        }
+        platforms[i].world = level
+        
+    }
+
 }
 
 init();
 
-function procRotate(){
+function procAnim(){
     if(avatar.vy < 12){
     if(rotation >=0 && rotation<=1){
         playerSprite = `#roll1`;
@@ -96,13 +121,22 @@ function procRotate(){
         rotation = 4
     }
     }
-    if(avatar.vy >= 10){
+    if(avatar.vy >= 15){
     playerSprite = `#fall`;
     }
     if(avatar.vy <= -20){
     playerSprite = `#jump`;
     }
-    avatar.setImage(playerSprite)
+    avatar.setImage(playerSprite);
+}
+
+function squish(){
+    avatar.setImage(`#squish`);
+    setTimeout(unsquish, 50);
+}
+function unsquish(){
+    procAnim();
+    avatar.canJump = true;
 }
 
 /*---------------Game Screens (states)----------------*/
@@ -126,19 +160,18 @@ function lose()
 
 function game()
 {
-    //if(sp == true && avatar.canJump == true)
     if(avatar.canJump == true)
     {
         avatar.canJump = false;
-            avatar.vy = bounce * -0.9;
-    }
-    if(avatar.canJump == false)
-    {
         if(sp == true){
-            if(avatar.vy > 0){
-            avatar.vy = avatar.vy * 1.1;
-            }
-
+            avatar.vy = bounce * -1;
+            bounce = bounce * 1;
+        }
+        else{
+            avatar.vy = bounce * -0.9;
+            bounce = bounce* 0.9
+        }
+        
     }
 
     if(a == true)
@@ -153,9 +186,10 @@ function game()
         rotation += 0.15;
 
     }
-    // if(avatar.canJump == true){
-    //     avatar.setImage(playerSprite)
-    // }
+    if(sp == true && avatar.canJump == false)
+    {
+        avatar.vy += 0.5
+    }
 
     avatar.vx *= .85;
     avatar.vy += 1;
@@ -169,15 +203,18 @@ function game()
         //avatar.vy = 0;
         avatar.y--;
         offset.y--;
-        avatar.canJump = true;
-        
+        //avatar.canJump = true;
+        squish();
+
     }
     while(platform.isOverPoint(avatar.bottom()) && avatar.vy >= 0)
     {
         //avatar.vy = 0;
         avatar.y--;
         offset.y--;
-        avatar.canJump = true;
+        //avatar.canJump = true;
+        squish();
+
     }
     while(wall.isOverPoint(avatar.right()) && avatar.vx >= 0)
      {
@@ -196,7 +233,7 @@ function game()
         //avatar.y -= offset.y;
     //}
 
-    /*----- Camera Code -----------
+    //----- Camera Code -----------
         var dx = c.width/2 - avatar.x
         var dy = c.height/2 - avatar.y
         
@@ -206,13 +243,14 @@ function game()
         avatar.y += dy*.15; 
     //----------------------------*/
     
+    for(var i = 0; i< platforms.length; i++){
+        platforms[i].render();
+        console.log(platforms[i].x, platforms[i].y, platforms[i].w, platforms[i].h);
+    }
 
     ground.render();
-    platform.render();
+   // platform.render();
     wall.render();
     avatar.graphic();
     
-}
-
-
 }

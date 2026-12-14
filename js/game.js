@@ -45,21 +45,31 @@ var bounce = 0;
 var squishCooldown = 0;
 var platforms = [];
 var platAmount = 20;
+var platX = 900;
+var platY = 250;
 var button = new GameObject();
 var avatar = new GameObject(`#roll1`);
 var ground = new GameObject();
 var platform = new GameObject();
 var wall = new GameObject();
 var level = new GameObject();
+var bg = [];
+var bgAmount = 10;
+var bgX = 0
+var loseScreen = new GameObject();
 
 
 function init()
 {
     state = menu
-
+    
     avatar.w = 48;
     avatar.h = 48;
     avatar.canJump = true;
+
+    loseScreen.w = 800
+    loseScreen.h = 500
+    loseScreen.setImage = `#losescreen`
 
     level.x = 0; 
     level.y = 0;
@@ -69,31 +79,47 @@ function init()
     ground.h = c.height*.25;
     ground.y = c.height - ground.h/2;
     ground.world = level
+    console.log(ground.w)
+    console.log(ground.h)
+    ground.setImage(`#bigplatform`)
 
     platform.w = 200;
     platform.h = 34;
+    platform.x = 9999;
     platform.color = `tan`
     platform.world = level
 
     wall.h = 200;
     wall.w = 34;
     wall.color = `purple`
-    wall.x = 600;
+    wall.x = 9999;
     wall.world = level
 
     for(var i=0; i<platAmount; i++)
     {
         platforms[i] = new GameObject();
         platforms[i].w = 200;
-        platforms[i].h = 34;
-        platforms[i].color = (`green`)
-        if(i=-1){
-            platforms[i].x = 800
-        }else{
-            platforms[i].x = platforms[i+1].x - 100
-        }
+        platforms[i].h = 32;
+        platforms[i].setImage(`#platform`)
+        platforms[i].x = platX
+        platX = platX + 300
+        platforms[i].y = platY
+        platY = platY - 100 * rand(-2,3)
         platforms[i].world = level
-        
+
+
+    }
+    for(var i=0; i<bgAmount; i++)
+    {
+        bg[i] = new GameObject();
+        bg[i].w = 800;
+        bg[i].h = 500;
+        bg[i].setImage(`#background`)
+        bg[i].x = bgX
+        bgX = bgX + 500
+        platforms[i].world = level
+
+
     }
 
 }
@@ -142,11 +168,12 @@ function unsquish(){
 /*---------------Game Screens (states)----------------*/
 function menu()
 {
-    if(clicked(button))
+    if(clicked(button)||sp == true)
     {
         state = game;
     }
-    button.render()
+    button.setImage(`#title`)
+    button.graphic()
 }
 
 function win()
@@ -155,11 +182,14 @@ function win()
 }
 function lose()
 {
-
+loseScreen.graphic();
 }
 
 function game()
 {
+    bg.x = avatar.x
+
+
     if(avatar.canJump == true)
     {
         avatar.canJump = false;
@@ -216,6 +246,17 @@ function game()
         squish();
 
     }
+        for(var i = 0; i< platforms.length; i++){
+            while(platforms[i].isOverPoint(avatar.bottom()) && avatar.vy >= 0)
+            {
+                //avatar.vy = 0;
+                avatar.y--;
+                offset.y--;
+                //avatar.canJump = true;
+                squish();
+        
+            }
+    }
     while(wall.isOverPoint(avatar.right()) && avatar.vx >= 0)
      {
          avatar.vx = avatar.vx * -0.01;
@@ -223,17 +264,17 @@ function game()
          offset.x--;
      }
 
-    /*-------Level movement threshold----*/
-    //if(avatar.x > 500 || avatar.x < 300)
-    //{
-        //Level movement code
-        //level.x -= offset.x;
+     /*-------Level movement threshold----*/
+     //if(avatar.x > 500 || avatar.x < 300)
+     //{
+     //Level movement code
+     //level.x -= offset.x;
         //avatar.x -= offset.x;
         //level.y -= offset.y;
         //avatar.y -= offset.y;
-    //}
-
-    //----- Camera Code -----------
+        //}
+        
+        //----- Camera Code -----------
         var dx = c.width/2 - avatar.x
         var dy = c.height/2 - avatar.y
         
@@ -243,14 +284,19 @@ function game()
         avatar.y += dy*.15; 
     //----------------------------*/
     
-    for(var i = 0; i< platforms.length; i++){
-        platforms[i].render();
-        console.log(platforms[i].x, platforms[i].y, platforms[i].w, platforms[i].h);
+    for(var i = 0; i<bg.length; i++){
+        bg[i].graphic();
     }
-
-    ground.render();
-   // platform.render();
+    for(var i = 0; i< platforms.length; i++){
+        platforms[i].graphic();
+    }
+    
+    ground.graphic();
+    platform.render();
     wall.render();
     avatar.graphic();
     
+    if(avatar.y >= 440){
+        lose();
+    }
 }

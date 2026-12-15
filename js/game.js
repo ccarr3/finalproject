@@ -54,7 +54,7 @@ var platform = new GameObject();
 var wall = new GameObject();
 var level = new GameObject();
 var bg = [];
-var bgAmount = 10;
+var bgAmount = 12;
 var bgX = 0
 var loseScreen = new GameObject();
 
@@ -63,13 +63,16 @@ function init()
 {
     state = menu
     
+    platX = 900;
+    platY = 250;
+    bgX = 0;
+
     avatar.w = 48;
     avatar.h = 48;
     avatar.canJump = true;
 
     loseScreen.w = 800
     loseScreen.h = 500
-    loseScreen.setImage = `#losescreen`
 
     level.x = 0; 
     level.y = 0;
@@ -172,8 +175,8 @@ function menu()
     {
         state = game;
     }
-    button.setImage(`#title`)
-    button.graphic()
+    button.setImage(`#title`);
+    button.graphic();
 }
 
 function win()
@@ -182,12 +185,19 @@ function win()
 }
 function lose()
 {
+loseScreen.setImage(`#losescreen`);
 loseScreen.graphic();
+    if(sp == true){
+        init();
+    }
+
 }
 
 function game()
 {
-    bg.x = avatar.x
+    // bg.x = avatar.x
+
+    console.log(avatar.y)
 
 
     if(avatar.canJump == true)
@@ -295,8 +305,11 @@ function game()
     platform.render();
     wall.render();
     avatar.graphic();
-    
-    if(avatar.y >= 440){
-        lose();
+
+    if(avatar.y >= 410){
+    state = lose;
     }
+
+    
+
 }

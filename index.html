@@ -10,18 +10,18 @@
 </head>
 <body>
     <div>
-        <h2>Platformer <span>Use the w,a,space keys to move the avatar</span></h2>
+        <h2>Ballin <span>game</span></h2>
         <canvas width="800" height="500"></canvas>
     </div>
    
     <div id="instructions">
-        <h2>INSTRUCTIONS</h2>
+        <h2>get to the end to win</h2>
         <p>
-           <h3>Constrols</h3>
+           <h3></h3>
            <ul>
             <li>left - a key</li>
             <li>right - d key</li>
-            <li>jump - space key</li>
+            <li>jump higher - space key (hold)</li>
            </ul>
         </p>
     </div>
@@ -39,9 +39,24 @@
         <img src="images/platform.png" alt="Mr T" id="platform">
         <img src="images/bigplatform.png" alt="Mr T" id="bigplatform">
         <img src="images/losescreen.png" alt="Mr T" id="losescreen">
+        <img src="images/winscreen.png" alt="Mr T" id="winscreen">
+        <img src="images/goal.png" alt="Mr T" id="goal">
+        <img src="images/sign.png" alt="Mr T" id="sign">
+        
+        <!-- <audio src="sound/background.mp3" id="bgMusic"></audio> -->
+        <audio controls id="BGMusic">
+                <source src="sound/background.mp3" type="audio/mp3">
+        </audio>
+        <audio controls id="WinSound">
+                <source src="sound/win.mp3" type="audio/mp3">
+        </audio>
+        <audio controls id="LoseSound">
+                <source src="sound/lose.mp3" type="audio/mp3">
+        </audio>
 
         
     </div>
+
     <!--contains functions and descriptions of commonly used mathmatical functions-->
     <script src="js/utility.js"></script>
     <!--controls.js contains the keyboard events and variables for movement-->

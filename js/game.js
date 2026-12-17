@@ -44,7 +44,7 @@ var playerSprite = `#roll1`;
 var bounce = 0;
 var squishCooldown = 0;
 var platforms = [];
-var platAmount = 20;
+var platAmount = 5;
 var platX = 900;
 var platY = 250;
 var button = new GameObject();
@@ -57,13 +57,20 @@ var bg = [];
 var bgAmount = 12;
 var bgX = 0
 var loseScreen = new GameObject();
+var winScreen = new GameObject();
+var goal = new GameObject();
+var sign = new GameObject();
+var bgMusic = document.getElementById("BGMusic");
+var winSFX = document.getElementById("WinSound");
+var loseSFX = document.getElementById("LoseSound");
 
 
 function init()
 {
     state = menu
-    
-    platX = 900;
+
+
+    platX = 600;
     platY = 250;
     bgX = 0;
 
@@ -73,6 +80,9 @@ function init()
 
     loseScreen.w = 800
     loseScreen.h = 500
+    
+    winScreen.w = 800
+    winScreen.h = 500
 
     level.x = 0; 
     level.y = 0;
@@ -82,9 +92,14 @@ function init()
     ground.h = c.height*.25;
     ground.y = c.height - ground.h/2;
     ground.world = level
-    console.log(ground.w)
-    console.log(ground.h)
     ground.setImage(`#bigplatform`)
+
+    sign.w = 48;
+    sign.h = 48;
+    sign.y = ground.y - 85;
+    sign.x = ground.x - 100;
+    sign.world = level;
+    sign.setImage(`#sign`)
 
     platform.w = 200;
     platform.h = 34;
@@ -104,10 +119,10 @@ function init()
         platforms[i].w = 200;
         platforms[i].h = 32;
         platforms[i].setImage(`#platform`)
+        platX = platX + 380
         platforms[i].x = platX
-        platX = platX + 300
+        platY = platY - 100 * rand(-1.7,1.7)
         platforms[i].y = platY
-        platY = platY - 100 * rand(-2,3)
         platforms[i].world = level
 
 
@@ -120,11 +135,17 @@ function init()
         bg[i].setImage(`#background`)
         bg[i].x = bgX
         bgX = bgX + 500
-        platforms[i].world = level
 
 
     }
 
+    goal.w = 40;
+    goal.h = 160;
+    goal.x = platX + 100
+    goal.y = platY - 100
+    goal.world = level
+    goal.setImage(`#goal`)
+    
 }
 
 init();
@@ -171,8 +192,10 @@ function unsquish(){
 /*---------------Game Screens (states)----------------*/
 function menu()
 {
-    if(clicked(button)||sp == true)
+    if(sp == true)
     {
+        bgMusic.currentTime = 0;
+        bgMusic.play();
         state = game;
     }
     button.setImage(`#title`);
@@ -181,21 +204,33 @@ function menu()
 
 function win()
 {
+    winScreen.setImage(`#winscreen`);
+    winScreen.graphic();
+    bgMusic.pause();
 
+    setTimeout(restartFromScreen, 500)
 }
 function lose()
 {
-loseScreen.setImage(`#losescreen`);
-loseScreen.graphic();
-    if(sp == true){
-        init();
-    }
+    loseScreen.setImage(`#losescreen`);
+    loseScreen.graphic();
+    bgMusic.pause();
 
+    setTimeout(restartFromScreen, 500)
 }
+
+function restartFromScreen(){
+    if(state == win||state == lose){
+        if(sp == true){
+            init();
+        }
+    }
+}
+
 
 function game()
 {
-    // bg.x = avatar.x
+    
 
     console.log(avatar.y)
 
@@ -305,9 +340,20 @@ function game()
     platform.render();
     wall.render();
     avatar.graphic();
+    goal.graphic();
+    sign.graphic();
 
     if(avatar.y >= 410){
+    loseSFX.currentTime = 0;
+    loseSFX.play();
     state = lose;
+    }
+
+    if(goal.isOverPoint(avatar.right()) && avatar.vy >= 0)
+    {
+    winSFX.currentTime = 0;
+    winSFX.play();
+    state = win;
     }
 
     

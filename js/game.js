@@ -353,7 +353,7 @@ function game()
     state = lose;
     }
 
-    if(goal.isOverPoint(avatar.right()) && avatar.vy >= 0)
+    if(goal.isOverPoint(avatar))
     {
     winSFX.currentTime = 0;
     winSFX.play();

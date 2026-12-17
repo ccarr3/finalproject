@@ -44,7 +44,7 @@ var playerSprite = `#roll1`;
 var bounce = 0;
 var squishCooldown = 0;
 var platforms = [];
-var platAmount = 5;
+var platAmount = 20;
 var platX = 900;
 var platY = 250;
 var button = new GameObject();
@@ -63,6 +63,7 @@ var sign = new GameObject();
 var bgMusic = document.getElementById("BGMusic");
 var winSFX = document.getElementById("WinSound");
 var loseSFX = document.getElementById("LoseSound");
+var hitSFX = document.getElementById("HitSound");
 
 
 function init()
@@ -181,6 +182,8 @@ function procAnim(){
 }
 
 function squish(){
+    hitSFX.currentTime = 0;
+    hitSFX.play();
     avatar.setImage(`#squish`);
     setTimeout(unsquish, 50);
 }
@@ -195,6 +198,7 @@ function menu()
     if(sp == true)
     {
         bgMusic.currentTime = 0;
+        bgMusic.loop = true;
         bgMusic.play();
         state = game;
     }

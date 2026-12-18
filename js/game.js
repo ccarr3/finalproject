@@ -120,7 +120,7 @@ function init()
         platforms[i].w = 200;
         platforms[i].h = 32;
         platforms[i].setImage(`#platform`)
-        platX = platX + 400
+        platX = platX + 390
         platforms[i].x = platX
         platY = platY - 100 * rand(-1.7,1.7)
         platforms[i].y = platY
